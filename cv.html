@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional CV | Executive Portfolio</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent-color: #004aad; 
+            --transition-speed: 0.3s;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+        }
+
+        /* Profile Image Styling */
+        .profile-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 25px;
+        }
+
+        .profile-img {
+            width: 160px;
+            height: 160px;
+            object-fit: cover;
+            border: 4px solid var(--accent-color);
+            padding: 5px;
+            background-color: white;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .profile-img:hover {
+            transform: scale(1.08) rotate(2deg);
+        }
+
+        /* Nav Hover Lines */
+        .nav-link {
+            position: relative;
+            margin: 0 10px;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* CV Content Cards */
+        .cv-card {
+            border: none;
+            border-left: 4px solid var(--accent-color);
+            background: rgba(0, 0, 0, 0.02);
+            transition: 0.3s;
+        }
+
+        [data-bs-theme="dark"] .cv-card {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .cv-card:hover {
+            background: rgba(0, 0, 0, 0.05);
+            transform: translateX(5px);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg sticky-top bg-body-tertiary border-bottom">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#" id="xml-brand">CV</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="#">Profile</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Experience</a></li>
+                    <li class="nav-item me-3"><a class="nav-link" href="#">Skills</a></li>
+                    <li class="nav-item"><button class="btn btn-sm btn-outline-primary" id="themeToggle">Toggle Theme</button></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="py-5 text-center">
+        <div class="container py-4">
+            <div class="profile-container">
+                <img src="" id="xml-pic" class="rounded-circle profile-img shadow-lg" alt="Profile">
+            </div>
+            <h1 class="display-4 fw-bold" id="xml-name">Loading...</h1>
+            <p class="lead text-secondary text-uppercase fw-semibold" id="xml-role" style="letter-spacing: 2px;"></p>
+        </div>
+    </header>
+
+    <div class="container mb-5">
+        <div class="row g-5">
+            <div class="col-lg-8" id="experience-list">
+                <h3 class="fw-bold mb-4">Professional Experience</h3>
+            </div>
+            <div class="col-lg-4">
+                <div class="p-4 rounded bg-body-tertiary shadow-sm">
+                    <h4 class="fw-bold mb-3">Core Expertise</h4>
+                    <div id="skills-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // XML Data
+        const xmlContent = `
+        <resume>
+            <profile>
+                <name>Dwiz Vrat Sharma</name>
+                <role>Web Developer</role>
+                <image>profile_picture.jpeg</image>
+            </profile>
+            <experience>
+                <item company="NIET" title="STUDENT" desc="Led the migration of legacy systems to modern cloud infrastructure." />
+                <item company="Web Dynamics" title="Full Stack Dev" desc="Developed high-performance UI components using Bootstrap and React." />
+            </experience>
+            <skills>
+                <skill name="Data Structures" val="90" />
+                <skill name="System Design" val="85" />
+                <skill name="Cloud Security" val="76" />
+            </skills>
+        </resume>`;
+
+        function loadCV() {
+            const parser = new DOMParser();
+            const xml = parser.parseFromString(xmlContent, "text/xml");
+
+            // Personal Info
+            document.getElementById('xml-pic').src = xml.getElementsByTagName('image')[0].textContent;
+            document.getElementById('xml-name').textContent = xml.getElementsByTagName('name')[0].textContent;
+            document.getElementById('xml-role').textContent = xml.getElementsByTagName('role')[0].textContent;
+            document.getElementById('xml-brand').textContent = xml.getElementsByTagName('name')[0].textContent.split(' ')[0];
+
+            // Experience
+            let expHTML = '';
+            const items = xml.getElementsByTagName('item');
+            for(let item of items) {
+                expHTML += `
+                <div class="card cv-card mb-3 p-3 shadow-sm">
+                    <h5 class="fw-bold text-primary mb-1">${item.getAttribute('title')}</h5>
+                    <div class="small text-muted mb-2">${item.getAttribute('company')}</div>
+                    <p class="mb-0 small">${item.getAttribute('desc')}</p>
+                </div>`;
+            }
+            document.getElementById('experience-list').innerHTML += expHTML;
+
+            // Skills
+            let skillHTML = '';
+            const skills = xml.getElementsByTagName('skill');
+            for(let s of skills) {
+                skillHTML += `
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>${s.getAttribute('name')}</span>
+                        <span>${s.getAttribute('val')}%</span>
+                    </div>
+                    <div class="progress" style="height: 4px;">
+                        <div class="progress-bar" style="width: ${s.getAttribute('val')}%"></div>
+                    </div>
+                </div>`;
+            }
+            document.getElementById('skills-list').innerHTML = skillHTML;
+        }
+
+        // Theme Toggle
+        document.getElementById('themeToggle').onclick = () => {
+            const current = document.documentElement.getAttribute('data-bs-theme');
+            document.documentElement.setAttribute('data-bs-theme', current === 'dark' ? 'light' : 'dark');
+        };
+
+        window.onload = loadCV;
+    </script>
+</body>
+</html>
